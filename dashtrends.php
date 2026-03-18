@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 /**
  * Copyright since 2007 PrestaShop SA and Contributors
  * PrestaShop is an International Registered Trademark & Property of PrestaShop SA
@@ -304,10 +306,10 @@ class dashtrends extends Module
                 }
             }
             // min(10) is there to limit the growth to 1000%, beyond this limit it becomes unreadable
-                    /*$chart_data_compare[$chart_key][] = array(
-                        1000 * $key,
-                        $calibration ? min(10, $value / $calibration) : 0
-                    );*/
+            /*$chart_data_compare[$chart_key][] = array(
+                1000 * $key,
+                $calibration ? min(10, $value / $calibration) : 0
+            );*/
         }
 
         $charts = [
