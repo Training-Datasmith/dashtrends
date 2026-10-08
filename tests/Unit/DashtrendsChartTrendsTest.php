@@ -23,8 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
-
 class DashtrendsChartTrendsTest extends DashtrendsTestBase
 {
     public function testSeriesOrderColorsAndDisabledFlags()
@@ -32,14 +30,14 @@ class DashtrendsChartTrendsTest extends DashtrendsTestBase
         $day1 = $this->dayKey('2020-01-01');
         $day2 = $this->dayKey('2020-01-02');
         $module = $this->newModule();
-        $module->setDashboardData(array(
-            'sales' => array($day1 => 1, $day2 => 2),
-            'orders' => array($day1 => 1, $day2 => 2),
-            'average_cart_value' => array($day1 => 1, $day2 => 2),
-            'visits' => array($day1 => 1, $day2 => 2),
-            'conversion_rate' => array($day1 => 0.1, $day2 => 0.2),
-            'net_profits' => array($day1 => 1, $day2 => 2),
-        ));
+        $module->setDashboardData([
+            'sales' => [$day1 => 1, $day2 => 2],
+            'orders' => [$day1 => 1, $day2 => 2],
+            'average_cart_value' => [$day1 => 1, $day2 => 2],
+            'visits' => [$day1 => 1, $day2 => 2],
+            'conversion_rate' => [$day1 => 0.1, $day2 => 0.2],
+            'net_profits' => [$day1 => 1, $day2 => 2],
+        ]);
         $module->setDashboardDataCompare(null);
 
         $chart = $module->getChartTrends();
@@ -52,29 +50,29 @@ class DashtrendsChartTrendsTest extends DashtrendsTestBase
         $this->assertTrue($chart['data'][1]['disabled']);
         $this->assertSame('#1777B6', $chart['data'][0]['color']);
         $this->assertSame('#2CA121', $chart['data'][1]['color']);
-        $this->assertSame(array(array($day1, 1), array($day2, 2)), $chart['data'][0]['values']);
+        $this->assertSame([[$day1, 1], [$day2, 2]], $chart['data'][0]['values']);
     }
 
     public function testCompareSeriesAreInterleaved()
     {
         $day1 = $this->dayKey('2020-01-01');
         $module = $this->newModule();
-        $module->setDashboardData(array(
-            'sales' => array($day1 => 1),
-            'orders' => array($day1 => 1),
-            'average_cart_value' => array($day1 => 1),
-            'visits' => array($day1 => 1),
-            'conversion_rate' => array($day1 => 0.1),
-            'net_profits' => array($day1 => 1),
-        ));
-        $module->setDashboardDataCompare(array(
-            'sales' => array($day1 => 9),
-            'orders' => array($day1 => 9),
-            'average_cart_value' => array($day1 => 9),
-            'visits' => array($day1 => 9),
-            'conversion_rate' => array($day1 => 0.9),
-            'net_profits' => array($day1 => 9),
-        ));
+        $module->setDashboardData([
+            'sales' => [$day1 => 1],
+            'orders' => [$day1 => 1],
+            'average_cart_value' => [$day1 => 1],
+            'visits' => [$day1 => 1],
+            'conversion_rate' => [$day1 => 0.1],
+            'net_profits' => [$day1 => 1],
+        ]);
+        $module->setDashboardDataCompare([
+            'sales' => [$day1 => 9],
+            'orders' => [$day1 => 9],
+            'average_cart_value' => [$day1 => 9],
+            'visits' => [$day1 => 9],
+            'conversion_rate' => [$day1 => 0.9],
+            'net_profits' => [$day1 => 9],
+        ]);
 
         $chart = $module->getChartTrends();
         $this->assertCount(12, $chart['data']);
@@ -88,18 +86,18 @@ class DashtrendsChartTrendsTest extends DashtrendsTestBase
     {
         $day1 = $this->dayKey('2020-01-01');
         $module = $this->newModule();
-        $module->setDashboardData(array(
-            'sales' => array(),
-            'orders' => array($day1 => 1),
-            'average_cart_value' => array($day1 => 1),
-            'visits' => array($day1 => 1),
-            'conversion_rate' => array($day1 => 0.1),
-            'net_profits' => array($day1 => 1),
-        ));
+        $module->setDashboardData([
+            'sales' => [],
+            'orders' => [$day1 => 1],
+            'average_cart_value' => [$day1 => 1],
+            'visits' => [$day1 => 1],
+            'conversion_rate' => [$day1 => 0.1],
+            'net_profits' => [$day1 => 1],
+        ]);
 
         $chart = $module->getChartTrends();
         $salesSeries = $chart['data'][0];
         $this->assertSame('sales', $salesSeries['id']);
-        $this->assertSame(array(), $salesSeries['values']);
+        $this->assertSame([], $salesSeries['values']);
     }
 }

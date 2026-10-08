@@ -23,34 +23,32 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
-
 class DashtrendsSalesRefundsTest extends DashtrendsTestBase
 {
     public function testDayRefundsAreKeyedByTimestamp()
     {
-        Db::$executeSResult = array(
-            array('date' => '2020-01-01', 'orderSlips' => 20),
-            array('date' => '2020-01-02', 'orderSlips' => 3),
-        );
+        Db::$executeSResult = [
+            ['date' => '2020-01-01', 'orderSlips' => 20],
+            ['date' => '2020-01-02', 'orderSlips' => 3],
+        ];
 
         $module = $this->newModule();
         $refunds = $module->exposeGetRefunds('2020-01-01', '2020-01-03', 'day');
 
         $this->assertSame(20, $refunds[$this->dayKey('2020-01-01')]);
         $this->assertSame(3, $refunds[$this->dayKey('2020-01-02')]);
-        $this->assertContains('GROUP BY LEFT(o.invoice_date, 10)', Db::$lastSql);
+        $this->assertRegExp('/GROUP\\s+BY\\s+LEFT\\s*\\(\\s*`?o`?\\.invoice_date\\s*,\\s*10\\s*\\)/i', Db::$lastSql);
     }
 
     public function testMonthRefundsUseTheFirstOfTheMonth()
     {
-        Db::$executeSResult = array(array('date' => '2020-01', 'orderSlips' => 15));
+        Db::$executeSResult = [['date' => '2020-01', 'orderSlips' => 15]];
 
         $module = $this->newModule();
         $refunds = $module->exposeGetRefunds('2020-01-01', '2020-03-31', 'month');
 
         $this->assertSame(15, $refunds[strtotime('2020-01-01 00:00:00')]);
-        $this->assertContains('GROUP BY LEFT(o.invoice_date, 7)', Db::$lastSql);
+        $this->assertRegExp('/GROUP\\s+BY\\s+LEFT\\s*\\(\\s*`?o`?\\.invoice_date\\s*,\\s*7\\s*\\)/i', Db::$lastSql);
     }
 
     public function testScalarRefundUsesGetValue()
@@ -66,7 +64,7 @@ class DashtrendsSalesRefundsTest extends DashtrendsTestBase
 
     public function testDatesArePassedThroughPsql()
     {
-        Db::$executeSResult = array();
+        Db::$executeSResult = [];
 
         $module = $this->newModule();
         $module->exposeGetRefunds('2020-01-01" OR 1=1 --', '2020-01-31', 'day');
@@ -78,8 +76,8 @@ class DashtrendsSalesRefundsTest extends DashtrendsTestBase
     public function testDaySubtractsMatchingRefunds()
     {
         $day = $this->dayKey('2020-01-01');
-        AdminStatsController::$totalSalesReturn = array($day => '100');
-        Db::$executeSResult = array(array('date' => '2020-01-01', 'orderSlips' => 30));
+        AdminStatsController::$totalSalesReturn = [$day => '100'];
+        Db::$executeSResult = [['date' => '2020-01-01', 'orderSlips' => 30]];
 
         $module = $this->newModule();
         $result = $module->exposeGetTotalSalesWithRefunds('2020-01-01', '2020-01-01', 'day');

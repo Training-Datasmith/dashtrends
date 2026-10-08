@@ -23,8 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
-
 class DashtrendsGetDataTest extends DashtrendsTestBase
 {
     public function testSimulationFillsEachDayFromTheFormulas()
@@ -33,7 +31,7 @@ class DashtrendsGetDataTest extends DashtrendsTestBase
         $module = $this->newModule();
         $data = $module->exposeGetData('2020-01-01', '2020-01-03');
 
-        $this->assertSame(array(), AdminStatsController::$calls);
+        $this->assertSame([], AdminStatsController::$calls);
         $this->assertCount(3, $data['visits']);
 
         foreach ($data['visits'] as $timestamp => $visits) {
@@ -48,16 +46,16 @@ class DashtrendsGetDataTest extends DashtrendsTestBase
             $expectedSales = $expectedOrders * $data['average_cart_value'][$timestamp];
             $this->assertSame($expectedSales, $data['total_paid_tax_excl'][$timestamp]);
             $this->assertGreaterThanOrEqual(
-                $data['total_paid_tax_excl'][$timestamp] * 0.5,
+                $data['total_paid_tax_excl'][$timestamp] * 50 / 100,
                 $data['total_purchases'][$timestamp]
             );
             $this->assertLessThanOrEqual(
-                $data['total_paid_tax_excl'][$timestamp] * 0.7,
+                $data['total_paid_tax_excl'][$timestamp] * 70 / 100,
                 $data['total_purchases'][$timestamp]
             );
             $this->assertGreaterThanOrEqual(0, $data['total_expenses'][$timestamp]);
             $this->assertLessThanOrEqual(
-                $data['total_paid_tax_excl'][$timestamp] * 0.1,
+                $data['total_paid_tax_excl'][$timestamp] * 10 / 100,
                 $data['total_expenses'][$timestamp]
             );
         }
@@ -66,28 +64,28 @@ class DashtrendsGetDataTest extends DashtrendsTestBase
     public function testSimulationStringZeroIsOff()
     {
         Configuration::set('PS_DASHBOARD_SIMULATION', '0');
-        AdminStatsController::$visitsReturn = array();
-        AdminStatsController::$ordersReturn = array();
-        AdminStatsController::$totalSalesReturn = array();
-        AdminStatsController::$purchasesReturn = array();
-        AdminStatsController::$expensesReturn = array();
-        Db::$executeSResult = array();
+        AdminStatsController::$visitsReturn = [];
+        AdminStatsController::$ordersReturn = [];
+        AdminStatsController::$totalSalesReturn = [];
+        AdminStatsController::$purchasesReturn = [];
+        AdminStatsController::$expensesReturn = [];
+        Db::$executeSResult = [];
 
         $module = $this->newModule();
         $module->exposeGetData('2020-01-01', '2020-01-01');
 
-        $this->assertNotSame(array(), AdminStatsController::$calls);
+        $this->assertNotSame([], AdminStatsController::$calls);
     }
 
     public function testLiveDataPassesDatesThroughAndSubtractsRefunds()
     {
         $day = $this->dayKey('2020-01-01');
-        AdminStatsController::$visitsReturn = array($day => 40);
-        AdminStatsController::$ordersReturn = array($day => 4);
-        AdminStatsController::$totalSalesReturn = array($day => 200);
-        AdminStatsController::$purchasesReturn = array($day => 11);
-        AdminStatsController::$expensesReturn = array($day => 22);
-        Db::$executeSResult = array(array('date' => '2020-01-01', 'orderSlips' => 50));
+        AdminStatsController::$visitsReturn = [$day => 40];
+        AdminStatsController::$ordersReturn = [$day => 4];
+        AdminStatsController::$totalSalesReturn = [$day => 200];
+        AdminStatsController::$purchasesReturn = [$day => 11];
+        AdminStatsController::$expensesReturn = [$day => 22];
+        Db::$executeSResult = [['date' => '2020-01-01', 'orderSlips' => 50]];
 
         $module = $this->newModule();
         $data = $module->exposeGetData('2020-01-01', '2020-01-03');
@@ -111,14 +109,18 @@ class DashtrendsGetDataTest extends DashtrendsTestBase
     {
         Configuration::set('PS_DASHBOARD_SIMULATION', 1);
         $module = $this->newModule();
+        $before = time();
         $data = $module->exposeGetData('2000-01-01', '2099-12-31');
+        $after = time();
 
-        $todayMidnight = strtotime(gmdate('Y-m-d') . ' 00:00:00');
         $keys = array_keys($data['visits']);
-        $this->assertLessThanOrEqual($todayMidnight, max($keys));
-        $this->assertGreaterThanOrEqual($this->dayKey('2000-01-01'), min($keys));
-        $expectedDays = (int) floor(($todayMidnight - $this->dayKey('2000-01-01')) / 86400) + 1;
-        $this->assertCount($expectedDays, $keys);
+        $last = max($keys);
+        $this->assertTrue(in_array($last, [
+            strtotime(gmdate('Y-m-d', $before) . ' 00:00:00'),
+            strtotime(gmdate('Y-m-d', $after) . ' 00:00:00'),
+        ], true));
+        $this->assertSame($this->dayKey('2000-01-01'), min($keys));
+        $this->assertCount((int) (($last - $this->dayKey('2000-01-01')) / 86400) + 1, $keys);
     }
 
     public function testWhollyFutureRangeIsEmpty()
@@ -127,8 +129,8 @@ class DashtrendsGetDataTest extends DashtrendsTestBase
         $module = $this->newModule();
         $data = $module->exposeGetData('2099-01-01', '2099-01-03');
 
-        $this->assertSame(array(), $data['visits']);
-        $this->assertSame(array(), $data['orders']);
-        $this->assertSame(array(), $data['total_paid_tax_excl']);
+        $this->assertSame([], $data['visits']);
+        $this->assertSame([], $data['orders']);
+        $this->assertSame([], $data['total_paid_tax_excl']);
     }
 }

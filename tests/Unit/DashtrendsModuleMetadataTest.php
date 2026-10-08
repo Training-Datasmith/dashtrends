@@ -23,8 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
-
 class DashtrendsModuleMetadataTest extends DashtrendsTestBase
 {
     public function testConstructorSetsModuleIdentity()
@@ -51,7 +49,7 @@ class DashtrendsModuleMetadataTest extends DashtrendsTestBase
 
         $this->assertTrue($module->install());
         $this->assertSame(
-            array('dashboardZoneTwo', 'dashboardData', 'actionAdminControllerSetMedia'),
+            ['dashboardZoneTwo', 'dashboardData', 'actionAdminControllerSetMedia'],
             Module::getRegisteredHooks()
         );
     }
@@ -62,13 +60,13 @@ class DashtrendsModuleMetadataTest extends DashtrendsTestBase
         $module = $this->newModule();
 
         $this->assertFalse($module->install());
-        $this->assertSame(array(), Module::getRegisteredHooks());
+        $this->assertSame([], Module::getRegisteredHooks());
     }
 
     public function testInstallStopsWhenAHookFails()
     {
         Module::setInstallResult(true);
-        Module::setRegisterHookResults(array(true, false));
+        Module::setRegisterHookResults([true, false]);
         $module = $this->newModule();
 
         $this->assertFalse($module->install());
@@ -81,7 +79,7 @@ class DashtrendsModuleMetadataTest extends DashtrendsTestBase
 
         $stub = new UpgradeModuleStub();
         $this->assertTrue(upgrade_module_2_1_0($stub));
-        $this->assertSame(array('actionOrderStatusPostUpdate'), $stub->unregisterHookCalls);
+        $this->assertSame(['actionOrderStatusPostUpdate'], $stub->unregisterHookCalls);
 
         $stubFail = new UpgradeModuleStub();
         $stubFail->returnFalse = true;
@@ -91,7 +89,7 @@ class DashtrendsModuleMetadataTest extends DashtrendsTestBase
 
 class UpgradeModuleStub
 {
-    public $unregisterHookCalls = array();
+    public $unregisterHookCalls = [];
     public $returnFalse = false;
 
     public function unregisterHook($hook)

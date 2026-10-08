@@ -23,7 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
 class DashtrendsHooksTest extends DashtrendsTestBase
 {
     public function testMediaHookAddsJavascriptOnlyForTheDashboardController()
@@ -44,7 +43,7 @@ class DashtrendsHooksTest extends DashtrendsTestBase
     {
         $module = $this->newModule();
         $context = Context::getContext();
-        $result = $module->hookDashboardZoneTwo(array());
+        $result = $module->hookDashboardZoneTwo([]);
 
         $this->assertSame($context->currency, $context->smarty->assigned['currency']);
         $this->assertSame('dashboard_zone_two.tpl', $result);
@@ -54,20 +53,20 @@ class DashtrendsHooksTest extends DashtrendsTestBase
     public function testDashboardDataWithoutCompareFormatsTotalsAndOmitsTrends()
     {
         $day = $this->dayKey('2020-01-01');
-        AdminStatsController::$visitsReturn = array($day => 40);
-        AdminStatsController::$ordersReturn = array($day => 4);
-        AdminStatsController::$totalSalesReturn = array($day => 200);
-        AdminStatsController::$purchasesReturn = array($day => 80);
-        AdminStatsController::$expensesReturn = array($day => 20);
-        Db::$executeSResult = array(array('date' => '2020-01-01', 'orderSlips' => 50));
+        AdminStatsController::$visitsReturn = [$day => 40];
+        AdminStatsController::$ordersReturn = [$day => 4];
+        AdminStatsController::$totalSalesReturn = [$day => 200];
+        AdminStatsController::$purchasesReturn = [$day => 80];
+        AdminStatsController::$expensesReturn = [$day => 20];
+        Db::$executeSResult = [['date' => '2020-01-01', 'orderSlips' => 50]];
 
         $module = $this->newModule();
-        $result = $module->hookDashboardData(array(
+        $result = $module->hookDashboardData([
             'date_from' => '2020-01-01',
             'date_to' => '2020-01-01',
             'compare_from' => null,
             'compare_to' => null,
-        ));
+        ]);
 
         $this->assertSame('P:150:EUR <small>Tax excl.</small>', $result['data_value']['sales_score']);
         $this->assertSame('N:4', $result['data_value']['orders_score']);
@@ -95,35 +94,35 @@ class DashtrendsHooksTest extends DashtrendsTestBase
         $compareDay1 = $this->dayKey('2019-12-01');
         $compareDay2 = $this->dayKey('2019-12-02');
 
-        AdminStatsController::$visitsByFrom = array(
-            $currentFrom => array($day1 => 10, $day2 => 10),
-            $compareFrom => array($compareDay1 => 5, $compareDay2 => 5),
-        );
-        AdminStatsController::$ordersByFrom = array(
-            $currentFrom => array($day1 => 2, $day2 => 2),
-            $compareFrom => array($compareDay1 => 1, $compareDay2 => 1),
-        );
-        AdminStatsController::$totalSalesByFrom = array(
-            $currentFrom => array($day1 => 100, $day2 => 100),
-            $compareFrom => array($compareDay1 => 50, $compareDay2 => 50),
-        );
-        AdminStatsController::$purchasesByFrom = array(
-            $currentFrom => array($day1 => 0, $day2 => 0),
-            $compareFrom => array($compareDay1 => 0, $compareDay2 => 0),
-        );
-        AdminStatsController::$expensesByFrom = array(
-            $currentFrom => array($day1 => 0, $day2 => 0),
-            $compareFrom => array($compareDay1 => 0, $compareDay2 => 0),
-        );
-        Db::$executeSResult = array();
+        AdminStatsController::$visitsByFrom = [
+            $currentFrom => [$day1 => 10, $day2 => 10],
+            $compareFrom => [$compareDay1 => 5, $compareDay2 => 5],
+        ];
+        AdminStatsController::$ordersByFrom = [
+            $currentFrom => [$day1 => 2, $day2 => 2],
+            $compareFrom => [$compareDay1 => 1, $compareDay2 => 1],
+        ];
+        AdminStatsController::$totalSalesByFrom = [
+            $currentFrom => [$day1 => 100, $day2 => 100],
+            $compareFrom => [$compareDay1 => 50, $compareDay2 => 50],
+        ];
+        AdminStatsController::$purchasesByFrom = [
+            $currentFrom => [$day1 => 0, $day2 => 0],
+            $compareFrom => [$compareDay1 => 0, $compareDay2 => 0],
+        ];
+        AdminStatsController::$expensesByFrom = [
+            $currentFrom => [$day1 => 0, $day2 => 0],
+            $compareFrom => [$compareDay1 => 0, $compareDay2 => 0],
+        ];
+        Db::$executeSResult = [];
 
         $module = $this->newModule();
-        $result = $module->hookDashboardData(array(
+        $result = $module->hookDashboardData([
             'date_from' => $currentFrom,
             'date_to' => $currentTo,
             'compare_from' => $compareFrom,
             'compare_to' => '2019-12-02',
-        ));
+        ]);
 
         $this->assertSame('up', $result['data_trends']['sales_score_trends']['way']);
         $this->assertSame('+100%', $result['data_trends']['sales_score_trends']['value']);
@@ -144,26 +143,29 @@ class DashtrendsHooksTest extends DashtrendsTestBase
 
     public function testSecondCallWithoutCompareDropsPreviousTrends()
     {
-        Db::$executeSResult = array();
+        Db::$executeSResult = [];
         $day = $this->dayKey('2020-01-01');
-        AdminStatsController::$totalSalesReturn = array($day => 10);
-        AdminStatsController::$ordersReturn = array($day => 1);
-        AdminStatsController::$visitsReturn = array($day => 1);
+        AdminStatsController::$totalSalesReturn = [$day => 10];
+        AdminStatsController::$ordersReturn = [$day => 1];
+        AdminStatsController::$visitsReturn = [$day => 1];
 
         $module = $this->newModule();
-        $module->hookDashboardData(array(
+        $first = $module->hookDashboardData([
             'date_from' => '2020-01-01',
             'date_to' => '2020-01-01',
             'compare_from' => '2019-01-01',
             'compare_to' => '2019-01-01',
-        ));
+        ]);
 
-        $second = $module->hookDashboardData(array(
+        $this->assertNotNull($first['data_trends']);
+        $this->assertCount(12, $first['data_chart']['dash_trends_chart1']['data']);
+
+        $second = $module->hookDashboardData([
             'date_from' => '2020-01-01',
             'date_to' => '2020-01-01',
             'compare_from' => '0000-00-00',
             'compare_to' => '2019-01-01',
-        ));
+        ]);
 
         $this->assertNull($second['data_trends']);
         $this->assertCount(6, $second['data_chart']['dash_trends_chart1']['data']);
@@ -171,19 +173,19 @@ class DashtrendsHooksTest extends DashtrendsTestBase
 
     public function testCompareFromZeroDateIsIgnored()
     {
-        Db::$executeSResult = array();
+        Db::$executeSResult = [];
         $day = $this->dayKey('2020-01-01');
-        AdminStatsController::$totalSalesReturn = array($day => 10);
-        AdminStatsController::$ordersReturn = array($day => 1);
-        AdminStatsController::$visitsReturn = array($day => 1);
+        AdminStatsController::$totalSalesReturn = [$day => 10];
+        AdminStatsController::$ordersReturn = [$day => 1];
+        AdminStatsController::$visitsReturn = [$day => 1];
 
         $module = $this->newModule();
-        $module->hookDashboardData(array(
+        $module->hookDashboardData([
             'date_from' => '2020-01-01',
             'date_to' => '2020-01-01',
             'compare_from' => '0000-00-00',
             'compare_to' => '2019-01-01',
-        ));
+        ]);
 
         $getDataCalls = 0;
         foreach (AdminStatsController::$calls as $call) {

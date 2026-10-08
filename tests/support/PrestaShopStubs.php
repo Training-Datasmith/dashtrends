@@ -23,7 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
 function pSQL($string, $htmlOK = false)
 {
     return addslashes($string);
@@ -46,15 +45,15 @@ class Module
     public $_path = '/modules/dashtrends/';
 
     private static $installResult = true;
-    private static $registerHookResults = array();
-    private static $registeredHooks = array();
+    private static $registerHookResults = [];
+    private static $registeredHooks = [];
 
     public function __construct()
     {
         $this->context = Context::getContext();
     }
 
-    public function trans($id, $parameters = array(), $domain = null, $locale = null)
+    public function trans($id, $parameters = [], $domain = null, $locale = null)
     {
         return $id;
     }
@@ -85,8 +84,8 @@ class Module
     public static function resetStubState()
     {
         self::$installResult = true;
-        self::$registerHookResults = array();
-        self::$registeredHooks = array();
+        self::$registerHookResults = [];
+        self::$registeredHooks = [];
         ModuleStubState::$lastDisplayTemplate = null;
     }
 
@@ -113,7 +112,7 @@ class ModuleStubState
 
 class Configuration
 {
-    private static $values = array();
+    private static $values = [];
 
     public static function get($key)
     {
@@ -127,7 +126,7 @@ class Configuration
 
     public static function resetStubState()
     {
-        self::$values = array();
+        self::$values = [];
     }
 }
 
@@ -151,7 +150,7 @@ class LanguageStub
 
 class SmartyStub
 {
-    public $assigned = array();
+    public $assigned = [];
 
     public function assign($data)
     {
@@ -163,9 +162,9 @@ class SmartyStub
 
 class ControllerStub
 {
-    public $jsFiles = array();
+    public $jsFiles = [];
 
-    public static $registeredJsPaths = array();
+    public static $registeredJsPaths = [];
 
     public function addJs($path)
     {
@@ -246,21 +245,21 @@ class Shop
 
 class AdminStatsController
 {
-    public static $visitsReturn = array();
-    public static $ordersReturn = array();
-    public static $totalSalesReturn = array();
-    public static $purchasesReturn = array();
-    public static $expensesReturn = array();
-    public static $visitsByFrom = array();
-    public static $ordersByFrom = array();
-    public static $totalSalesByFrom = array();
-    public static $purchasesByFrom = array();
-    public static $expensesByFrom = array();
-    public static $calls = array();
+    public static $visitsReturn = [];
+    public static $ordersReturn = [];
+    public static $totalSalesReturn = [];
+    public static $purchasesReturn = [];
+    public static $expensesReturn = [];
+    public static $visitsByFrom = [];
+    public static $ordersByFrom = [];
+    public static $totalSalesByFrom = [];
+    public static $purchasesByFrom = [];
+    public static $expensesByFrom = [];
+    public static $calls = [];
 
     public static function getVisits($unique, $dateFrom, $dateTo, $granularity)
     {
-        self::recordCall('getVisits', array($unique, $dateFrom, $dateTo, $granularity));
+        self::recordCall('getVisits', [$unique, $dateFrom, $dateTo, $granularity]);
 
         if (isset(self::$visitsByFrom[$dateFrom])) {
             return self::$visitsByFrom[$dateFrom];
@@ -271,7 +270,7 @@ class AdminStatsController
 
     public static function getOrders($dateFrom, $dateTo, $granularity)
     {
-        self::recordCall('getOrders', array($dateFrom, $dateTo, $granularity));
+        self::recordCall('getOrders', [$dateFrom, $dateTo, $granularity]);
 
         if (isset(self::$ordersByFrom[$dateFrom])) {
             return self::$ordersByFrom[$dateFrom];
@@ -282,7 +281,7 @@ class AdminStatsController
 
     public static function getTotalSales($dateFrom, $dateTo, $granularity)
     {
-        self::recordCall('getTotalSales', array($dateFrom, $dateTo, $granularity));
+        self::recordCall('getTotalSales', [$dateFrom, $dateTo, $granularity]);
 
         if (isset(self::$totalSalesByFrom[$dateFrom])) {
             return self::$totalSalesByFrom[$dateFrom];
@@ -293,7 +292,7 @@ class AdminStatsController
 
     public static function getPurchases($dateFrom, $dateTo, $granularity)
     {
-        self::recordCall('getPurchases', array($dateFrom, $dateTo, $granularity));
+        self::recordCall('getPurchases', [$dateFrom, $dateTo, $granularity]);
 
         if (isset(self::$purchasesByFrom[$dateFrom])) {
             return self::$purchasesByFrom[$dateFrom];
@@ -304,7 +303,7 @@ class AdminStatsController
 
     public static function getExpenses($dateFrom, $dateTo, $granularity)
     {
-        self::recordCall('getExpenses', array($dateFrom, $dateTo, $granularity));
+        self::recordCall('getExpenses', [$dateFrom, $dateTo, $granularity]);
 
         if (isset(self::$expensesByFrom[$dateFrom])) {
             return self::$expensesByFrom[$dateFrom];
@@ -315,22 +314,22 @@ class AdminStatsController
 
     private static function recordCall($method, array $args)
     {
-        self::$calls[] = array('method' => $method, 'args' => $args);
+        self::$calls[] = ['method' => $method, 'args' => $args];
     }
 
     public static function resetStubState()
     {
-        self::$visitsReturn = array();
-        self::$ordersReturn = array();
-        self::$totalSalesReturn = array();
-        self::$purchasesReturn = array();
-        self::$expensesReturn = array();
-        self::$visitsByFrom = array();
-        self::$ordersByFrom = array();
-        self::$totalSalesByFrom = array();
-        self::$purchasesByFrom = array();
-        self::$expensesByFrom = array();
-        self::$calls = array();
+        self::$visitsReturn = [];
+        self::$ordersReturn = [];
+        self::$totalSalesReturn = [];
+        self::$purchasesReturn = [];
+        self::$expensesReturn = [];
+        self::$visitsByFrom = [];
+        self::$ordersByFrom = [];
+        self::$totalSalesByFrom = [];
+        self::$purchasesByFrom = [];
+        self::$expensesByFrom = [];
+        self::$calls = [];
     }
 }
 
@@ -339,7 +338,7 @@ class Db
     /** @var Db */
     private static $instance;
 
-    public static $executeSResult = array();
+    public static $executeSResult = [];
     public static $getValueResult = 0;
     public static $lastSql;
 
@@ -369,7 +368,7 @@ class Db
     public static function resetStubState()
     {
         self::$instance = null;
-        self::$executeSResult = array();
+        self::$executeSResult = [];
         self::$getValueResult = 0;
         self::$lastSql = null;
     }
@@ -383,5 +382,5 @@ function resetAllPrestaShopStubs()
     Context::resetStubState();
     Shop::resetStubState();
     Module::resetStubState();
-    ControllerStub::$registeredJsPaths = array();
+    ControllerStub::$registeredJsPaths = [];
 }

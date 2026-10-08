@@ -23,7 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
 if (!isset($argc) || $argc < 2) {
     fwrite(STDERR, "Usage: php run-shuffled.php <seed>\n");
     exit(1);
@@ -35,19 +34,25 @@ mt_srand($seed);
 require dirname(__FILE__) . '/phpunit-4.8.36.phar';
 require dirname(__DIR__) . '/phpunit-bootstrap.php';
 
-$tests = array();
+$tests = [];
 foreach (glob(dirname(__FILE__) . '/Unit/*Test.php') as $file) {
     require_once $file;
     $className = basename($file, '.php');
     $reflection = new ReflectionClass($className);
     foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
         if (strpos($method->name, 'test') === 0) {
-            $tests[] = array($className, $method->name);
+            $tests[] = [$className, $method->name];
         }
     }
 }
 
+srand($seed);
 shuffle($tests);
+
+fwrite(STDOUT, "shuffle seed: {$seed}\n");
+foreach ($tests as $test) {
+    fwrite(STDOUT, $test[0] . '::' . $test[1] . "\n");
+}
 
 $suite = new PHPUnit_Framework_TestSuite('ShuffledDashtrends');
 foreach ($tests as $test) {
@@ -57,6 +62,6 @@ foreach ($tests as $test) {
 }
 
 $runner = new PHPUnit_TextUI_TestRunner();
-$result = $runner->doRun($suite, array(), true);
+$result = $runner->doRun($suite, [], true);
 
 exit($result->wasSuccessful() ? 0 : 1);

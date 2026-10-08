@@ -23,8 +23,6 @@
  * @copyright Since 2007 PrestaShop SA and Contributors
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
-
-
 class DashtrendsTranslateCompareDataTest extends DashtrendsTestBase
 {
     public function testEqualLengthRangesMapOneToOne()
@@ -36,8 +34,8 @@ class DashtrendsTranslateCompareDataTest extends DashtrendsTestBase
         $compare2 = $this->dayKey('2019-12-02');
         $compare3 = $this->dayKey('2019-12-03');
 
-        $normal = array('sales' => array($day1 => 1, $day2 => 2, $day3 => 3));
-        $compare = array('sales' => array($compare1 => 10, $compare2 => 20, $compare3 => 30));
+        $normal = ['sales' => [$day1 => 1, $day2 => 2, $day3 => 3]];
+        $compare = ['sales' => [$compare1 => 10, $compare2 => 20, $compare3 => 30]];
 
         $module = $this->newModule();
         $translated = $module->exposeTranslateCompareData($normal, $compare);
@@ -52,8 +50,8 @@ class DashtrendsTranslateCompareDataTest extends DashtrendsTestBase
         $day1 = $this->dayKey('2020-01-01');
         $compare1 = $this->dayKey('2019-12-15');
 
-        $normal = array('sales' => array($day1 => 5));
-        $compare = array('sales' => array($compare1 => 99));
+        $normal = ['sales' => [$day1 => 5]];
+        $compare = ['sales' => [$compare1 => 99]];
 
         $module = $this->newModule();
         $translated = $module->exposeTranslateCompareData($normal, $compare);
@@ -72,8 +70,8 @@ class DashtrendsTranslateCompareDataTest extends DashtrendsTestBase
         $compare3 = $this->dayKey('2019-12-03');
         $compare4 = $this->dayKey('2019-12-04');
 
-        $normal = array('sales' => array($day1 => 1, $day2 => 2));
-        $compare = array('sales' => array($compare1 => 10, $compare2 => 20, $compare3 => 30, $compare4 => 40));
+        $normal = ['sales' => [$day1 => 1, $day2 => 2]];
+        $compare = ['sales' => [$compare1 => 10, $compare2 => 20, $compare3 => 30, $compare4 => 40]];
 
         $module = $this->newModule();
         $translated = $module->exposeTranslateCompareData($normal, $compare);
@@ -85,12 +83,12 @@ class DashtrendsTranslateCompareDataTest extends DashtrendsTestBase
     public function testEmptyCurrentSeriesYieldsAnEmptyTranslation()
     {
         $compare1 = $this->dayKey('2019-12-01');
-        $normal = array('sales' => array());
-        $compare = array('sales' => array($compare1 => 10));
+        $normal = ['sales' => []];
+        $compare = ['sales' => [$compare1 => 10]];
 
         $module = $this->newModule();
         $translated = $module->exposeTranslateCompareData($normal, $compare);
 
-        $this->assertSame(array(), $translated['sales']);
+        $this->assertSame([], $translated['sales']);
     }
 }
