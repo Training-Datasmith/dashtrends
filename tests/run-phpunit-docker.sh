@@ -21,13 +21,26 @@ if [ "$ACTUAL_SHA256" != "$PHAR_SHA256" ]; then
     exit 1
 fi
 
-EXTRA_ARGS=("$@")
-if [ "${#EXTRA_ARGS[@]}" -eq 0 ]; then
-    EXTRA_ARGS=(--bootstrap phpunit-bootstrap.php tests/Unit)
+run_in_container() {
+    sudo docker run --rm \
+        -v "$REPO_ROOT:/workspace" \
+        -w /workspace \
+        "$PHP_IMAGE" \
+        php -d error_reporting=-1 -d display_errors=1 "$@"
+}
+
+if [ "$#" -eq 0 ]; then
+    run_in_container "tests/$PHAR_NAME" -c phpunit.xml.dist
+    exit 0
 fi
 
-sudo docker run --rm \
-    -v "$REPO_ROOT:/workspace" \
-    -w /workspace \
-    "$PHP_IMAGE" \
-    php -d error_reporting=-1 -d display_errors=1 "tests/$PHAR_NAME" "${EXTRA_ARGS[@]}"
+if [ "$1" = "shuffle" ]; then
+    if [ "${2:-}" = "" ]; then
+        echo "Usage: $0 shuffle <seed>" >&2
+        exit 1
+    fi
+    run_in_container tests/run-shuffled.php "$2"
+    exit 0
+fi
+
+run_in_container "$@"
