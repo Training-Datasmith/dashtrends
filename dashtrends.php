@@ -167,7 +167,7 @@ class dashtrends extends Module
 
         $summing['sales'] = array_sum($data['sales']);
         $summing['orders'] = array_sum($data['orders']);
-        $summing['average_cart_value'] = $summing['sales'] ? $summing['sales'] / $summing['orders'] : 0;
+        $summing['average_cart_value'] = $summing['orders'] ? $summing['sales'] / $summing['orders'] : 0;
         $summing['visits'] = array_sum($data['visits']);
         $summing['conversion_rate'] = $summing['visits'] ? $summing['orders'] / $summing['visits'] : 0;
         $summing['net_profits'] = array_sum($data['net_profits']);
@@ -180,33 +180,57 @@ class dashtrends extends Module
         return [
             'sales_score_trends' => [
                 'way' => ($data1['sales'] == $data2['sales'] ? 'right' : ($data1['sales'] > $data2['sales'] ? 'up' : 'down')),
-                'value' => ($data1['sales'] > $data2['sales'] ? '+' : '') . ($data2['sales'] ? round(100 * $data1['sales'] / $data2['sales'] - 100, 2) . '%' : '&infin;'),
+                'value' => $this->formatRatioTrendValue($data1['sales'], $data2['sales']),
             ],
             'orders_score_trends' => [
                 'way' => ($data1['orders'] == $data2['orders'] ? 'right' : ($data1['orders'] > $data2['orders'] ? 'up' : 'down')),
-                'value' => ($data1['orders'] > $data2['orders'] ? '+' : '') . ($data2['orders'] ? round(100 * $data1['orders'] / $data2['orders'] - 100, 2) . '%' : '&infin;'),
+                'value' => $this->formatRatioTrendValue($data1['orders'], $data2['orders']),
             ],
             'cart_value_score_trends' => [
                 'way' => ($data1['average_cart_value'] == $data2['average_cart_value'] ? 'right' : ($data1['average_cart_value'] > $data2['average_cart_value'] ? 'up' : 'down')),
-                'value' => ($data1['average_cart_value'] > $data2['average_cart_value'] ? '+' : '') . ($data2['average_cart_value'] ? round(100 * $data1['average_cart_value'] / $data2['average_cart_value'] - 100, 2) . '%' : '&infin;'),
+                'value' => $this->formatRatioTrendValue($data1['average_cart_value'], $data2['average_cart_value']),
             ],
             'visits_score_trends' => [
                 'way' => ($data1['visits'] == $data2['visits'] ? 'right' : ($data1['visits'] > $data2['visits'] ? 'up' : 'down')),
-                'value' => ($data1['visits'] > $data2['visits'] ? '+' : '') . ($data2['visits'] ? round(100 * $data1['visits'] / $data2['visits'] - 100, 2) . '%' : '&infin;'),
+                'value' => $this->formatRatioTrendValue($data1['visits'], $data2['visits']),
             ],
             'conversion_rate_score_trends' => [
                 'way' => ($data1['conversion_rate'] == $data2['conversion_rate'] ? 'right' : ($data1['conversion_rate'] > $data2['conversion_rate'] ? 'up' : 'down')),
-                'value' => ($data1['conversion_rate'] > $data2['conversion_rate'] ? '+' : '') . ($data2['conversion_rate'] ? sprintf($this->trans('%s points', [], 'Modules.Dashtrends.Admin'), round(100 * ($data1['conversion_rate'] - $data2['conversion_rate']), 2)) : '&infin;'),
+                'value' => $this->formatConversionTrendValue($data1['conversion_rate'], $data2['conversion_rate']),
             ],
             'net_profits_score_trends' => [
                 'way' => ($data1['net_profits'] == $data2['net_profits'] ? 'right' : ($data1['net_profits'] > $data2['net_profits'] ? 'up' : 'down')),
-                'value' => ($data1['net_profits'] > $data2['net_profits'] ? '+' : '') . ($data2['net_profits'] ? round(100 * $data1['net_profits'] / $data2['net_profits'] - 100, 2) . '%' : '&infin;'),
+                'value' => $this->formatRatioTrendValue($data1['net_profits'], $data2['net_profits']),
             ],
         ];
     }
 
+    protected function formatRatioTrendValue($current, $previous)
+    {
+        if ($previous == 0 && $current == 0) {
+            return '0%';
+        }
+
+        if (!$previous) {
+            return ($current > $previous ? '+' : '') . '&infin;';
+        }
+
+        return ($current > $previous ? '+' : '') . round(100 * $current / $previous - 100, 2) . '%';
+    }
+
+    protected function formatConversionTrendValue($current, $previous)
+    {
+        $delta = round(100 * ($current - $previous), 2);
+
+        return ($current > $previous ? '+' : '') . sprintf($this->trans('%s points', [], 'Modules.Dashtrends.Admin'), $delta);
+    }
+
     public function hookDashboardData($params)
     {
+        $this->dashboard_data_compare = null;
+        $this->dashboard_data_sum_compare = null;
+        $this->data_trends = null;
+
         $this->currency = clone $this->context->currency;
 
         // Retrieve, refine and add up data for the selected period
@@ -256,6 +280,12 @@ class dashtrends extends Module
     {
         $translated_array = [];
         foreach ($compare as $key => $date_array) {
+            if (!isset($normal[$key]) || !$normal[$key]) {
+                $translated_array[$key] = [];
+
+                continue;
+            }
+
             $normal_min = key($normal[$key]);
             end($normal[$key]); // move the internal pointer to the end of the array
             $normal_max = key($normal[$key]);
@@ -270,7 +300,7 @@ class dashtrends extends Module
 
             $translated_array[$key] = [];
             foreach ($date_array as $compare_date => $value) {
-                $translation = $compare_size == 0 ? 0 : $normal_min + ($compare_date - $compare_min) * ($normal_size / $compare_size);
+                $translation = $compare_size == 0 ? $normal_min : $normal_min + ($compare_date - $compare_min) * ($normal_size / $compare_size);
                 $translated_array[$key][number_format($translation, 0, '', '')] = $value;
             }
         }

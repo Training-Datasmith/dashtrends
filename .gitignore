@@ -1,3 +1,4 @@
 .php_cs.cache
 node_modules
 vendor/
+tests/phpunit-4.8.36.phar
